@@ -1,0 +1,77 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "clhhhhhh/moon-cache-plan"
+
+import {
+  "moonbitlang/core/json",
+}
+
+// Values
+pub fn compare(Array[Request], Array[Request], Array[Limit], Int32) -> @json.Json raise PlanError
+
+pub fn curve(Profile, Int32) -> Array[Int64] raise PlanError
+
+pub fn group(Array[Request], Array[Limit]) -> Array[Array[String]] raise PlanError
+
+pub fn parse_limits(String) -> Array[Limit] raise PlanError
+
+pub fn parse_trace(String) -> Array[Request] raise PlanError
+
+pub fn prepare(Array[Array[String]], Array[Limit], Int32) -> Problem raise PlanError
+
+pub fn profile(Array[String]) -> Profile raise PlanError
+
+pub fn replay(Array[String], Int32) -> Int64 raise PlanError
+
+pub fn replay_fast(Array[String], Int32) -> Int64 raise PlanError
+
+pub fn rolling(Array[Request], Array[Limit], Int32, Int64, Int64) -> Array[@json.Json] raise PlanError
+
+pub fn validate_limits(Array[Limit], Int32) -> Unit raise PlanError
+
+// Errors
+pub(all) suberror PlanError {
+  Invalid(String)
+}
+
+// Types and methods
+pub struct Frontier {
+  scores : Array[Int64]
+  // private fields
+}
+pub fn Frontier::minimum(Self, Int64, Int32) -> Int32? raise PlanError
+pub fn Frontier::plan(Self, Int32) -> Plan raise PlanError
+
+pub(all) struct Limit {
+  tenant : String
+  lower : Int32
+  upper : Int32
+}
+
+pub(all) struct Plan {
+  quotas : Array[Int32]
+  hits : Int64
+}
+
+pub struct Problem {
+  limits : Array[Limit]
+  curves : Array[Array[Int64]]
+  budget : Int32
+}
+pub fn Problem::baseline(Self, greedy~ : Bool) -> Plan
+pub fn Problem::margins(Self, Plan) -> Array[(Int64?, Int64?)] raise PlanError
+pub fn Problem::solve(Self) -> Frontier raise PlanError
+
+pub(all) struct Profile {
+  cold : Int32
+  hist : Array[Int64]
+}
+
+pub(all) struct Request {
+  time : Int64
+  tenant : String
+  key : String
+}
+
+// Type aliases
+
+// Traits

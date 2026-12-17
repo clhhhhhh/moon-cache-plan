@@ -1,0 +1,24 @@
+name: check
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - run: |
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
+          echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
+      - run: moon version --all
+      - run: moon check --deny-warn
+      - run: moon build --deny-warn
+      - run: moon test --deny-warn
+      - run: moon check --target js --deny-warn
+      - run: moon build --target js --deny-warn
+      - run: moon test --target js --deny-warn
+      - run: moon run cmd/main --target js -- compare examples/train.csv examples/future.csv examples/limits.csv 2 result.json
+      - run: python3 -B tools/oracle.py --check result.json
