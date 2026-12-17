@@ -1,0 +1,11 @@
+import {
+  "clhhhhhh/moon-cache-plan" @p,
+}
+
+pkgtype(kind: "executable")
+
+supported_targets = "js"
+
+options(
+  link: { "js": { "format": "cjs" } },
+)
