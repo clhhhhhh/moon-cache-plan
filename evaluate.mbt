@@ -19,7 +19,7 @@ pub fn compare(
   for (name, plan) in [("exact", exact), ("equal", equal), ("greedy", greedy)] {
     let mut score = 0L
     for i, q in plan.quotas {
-      score += replay(test_groups[i], q)
+      score += replay_fast(test_groups[i], q)
     }
     plans[name] = {
       "quotas": Json::array(plan.quotas.map(x => Json::number(x.to_double()))),
