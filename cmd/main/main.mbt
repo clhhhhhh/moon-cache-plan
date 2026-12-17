@@ -1,0 +1,56 @@
+///|
+extern "js" fn read(path : String) -> String =
+  #| p=>require('node:fs').readFileSync(p,'utf8').replace(/^\uFEFF/,'')
+
+///|
+extern "js" fn save(path : String, data : String) -> Unit =
+  #| (p,d)=>require('node:fs').writeFileSync(p,d)
+
+///|
+fn main raise {
+  match @env.args()[2:] {
+    ["compare", a, b, l, c, out] => {
+      let future = @p.parse_trace(read(b))
+      if future.is_empty() {
+        raise @p.Invalid("empty future")
+      }
+      let report = @p.compare(
+        @p.parse_trace(read(a)),
+        future,
+        @p.parse_limits(read(l)),
+        @string.parse_int(c[:]),
+      )
+      save(out, report.stringify())
+    }
+    ["plan", a, l, c] =>
+      println(
+        @p.compare(
+          @p.parse_trace(read(a)),
+          [],
+          @p.parse_limits(read(l)),
+          @string.parse_int(c[:]),
+        ).stringify(),
+      )
+    ["curve", a, name, c] => {
+      let keys = @p.parse_trace(read(a))
+        .filter(r => r.tenant == name)
+        .map(r => r.key)
+      let h = @p.curve(@p.profile(keys), @string.parse_int(c[:]))
+      println("capacity,requests,hits,misses,miss_rate")
+      for i, x in h {
+        let n = keys.length()
+        let miss = n - x.to_int()
+        let rate = if n == 0 {
+          "null"
+        } else {
+          (miss.to_double() / n.to_double()).to_string()
+        }
+        println("\{i},\{n},\{x},\{miss},\{rate}")
+      }
+    }
+    _ =>
+      raise @p.Invalid(
+        "compare TRAIN FUTURE LIMITS BUDGET OUT | plan TRAIN LIMITS BUDGET | curve TRAIN TENANT CAP",
+      )
+  }
+}

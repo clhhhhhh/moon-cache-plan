@@ -1,0 +1,13 @@
+import {
+  "clhhhhhh/moon-cache-plan" @p,
+  "moonbitlang/core/env",
+  "moonbitlang/core/string",
+}
+
+pkgtype(kind: "executable")
+
+supported_targets = "js"
+
+options(
+  link: { "js": { "format": "cjs" } },
+)
