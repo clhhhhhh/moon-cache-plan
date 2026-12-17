@@ -9,6 +9,18 @@ extern "js" fn save(path : String, data : String) -> Unit =
 ///|
 fn main raise {
   match @env.args()[2:] {
+    ["rolling", a, l, c, h, s] =>
+      println(
+        Json::array(
+          @p.rolling(
+            @p.parse_trace(read(a)),
+            @p.parse_limits(read(l)),
+            @string.parse_int(c[:]),
+            @string.parse_int64(h[:]),
+            @string.parse_int64(s[:]),
+          ),
+        ).stringify(),
+      )
     ["compare", a, b, l, c, out] => {
       let future = @p.parse_trace(read(b))
       if future.is_empty() {
