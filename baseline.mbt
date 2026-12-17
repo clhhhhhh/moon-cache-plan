@@ -20,7 +20,7 @@ pub fn prepare(
   for i, l in limits {
     curves.push(curve(profile(groups[i]), l.upper.min(budget)))
   }
-  { limits, curves, budget, }
+  { limits: limits.copy(), curves, budget, }
 }
 
 ///|

@@ -1,7 +1,7 @@
 ///|
 fn rows(text : String, header : String) -> Array[Array[String]] raise PlanError {
   let lines = text.trim().to_owned().split("\n").to_array()
-  if lines[0].trim().to_owned() != header {
+  if lines.is_empty() || lines[0].trim().to_owned() != header {
     raise Invalid("bad header")
   }
   let out = []
@@ -14,6 +14,29 @@ fn rows(text : String, header : String) -> Array[Array[String]] raise PlanError 
       .to_array()
     if cells.length() != 3 || cells.any(s => s == "" || s.contains("\"")) {
       raise Invalid("bad row " + (i + 1).to_string())
+    }
+    let tenant = if header == "tenant,min,max" { cells[0] } else { cells[1] }
+    for ch in tenant {
+      if !((ch >= 'a' && ch <= 'z') ||
+        (ch >= 'A' && ch <= 'Z') ||
+        (ch >= '0' && ch <= '9') ||
+        ch == '.' ||
+        ch == '-' ||
+        ch == '_') {
+        raise Invalid("bad tenant row " + (i + 1).to_string())
+      }
+    }
+    let numbers = if header == "tenant,min,max" {
+      [cells[1], cells[2]]
+    } else {
+      [cells[0]]
+    }
+    for number in numbers {
+      for ch in number {
+        if ch < '0' || ch > '9' {
+          raise Invalid("bad decimal row " + (i + 1).to_string())
+        }
+      }
     }
     out.push(cells)
   }
@@ -30,9 +53,20 @@ pub fn parse_limits(text : String) -> Array[Limit] raise PlanError {
     let b = @string.parse_int(r[2][:]) catch {
       _ => raise Invalid("bad max row " + (i + 2).to_string())
     }
+    if a > b {
+      raise Invalid("inverted limits row " + (i + 2).to_string())
+    }
     out.push({ tenant: r[0], lower: a, upper: b, })
   }
+  if out.is_empty() {
+    raise Invalid("empty limits")
+  }
   out.sort_by((a, b) => a.tenant.compare(b.tenant))
+  for i in 1..<out.length() {
+    if out[i].tenant == out[i - 1].tenant {
+      raise Invalid("duplicate tenant " + out[i].tenant)
+    }
+  }
   out
 }
 
