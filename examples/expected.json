@@ -1,0 +1,12 @@
+{
+  "tenants": ["A", "B"],
+  "budget": 2,
+  "train_requests": 9,
+  "future_requests": 9,
+  "hits_by_capacity": [[0, 0, 4], [0, 2, 2]],
+  "plans": {
+    "exact":  {"quotas": [2, 0], "train_hits": 4, "future_hits": 0},
+    "equal":  {"quotas": [1, 1], "train_hits": 2, "future_hits": 2},
+    "greedy": {"quotas": [1, 1], "train_hits": 2, "future_hits": 2}
+  }
+}
