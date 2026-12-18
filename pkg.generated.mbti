@@ -8,6 +8,8 @@ import {
 // Values
 pub fn audit(Array[Request], Array[Limit], Array[Int32], Int32, Int32) -> Audit raise PlanError
 
+pub fn backtest(Array[Request], Array[Limit], Int32, Int64, Int64) -> Backtest raise PlanError
+
 pub fn capacity_report(Array[Request], Array[Limit], Int32, Int32, breakpoints_only? : Bool) -> CapacityReport raise PlanError
 
 pub fn compare(Array[Request], Array[Request], Array[Limit], Int32) -> @json.Json raise PlanError
@@ -30,6 +32,8 @@ pub fn replay_fast(Array[String], Int32) -> Int64 raise PlanError
 
 pub fn rolling(Array[Request], Array[Limit], Int32, Int64, Int64) -> Array[@json.Json] raise PlanError
 
+pub fn time_windows(Array[Request], Int64, Int64) -> Array[TimeWindow] raise PlanError
+
 pub fn validate_limits(Array[Limit], Int32) -> Unit raise PlanError
 
 // Errors
@@ -47,6 +51,21 @@ pub struct Audit {
   transfers : Array[Transfer]
 }
 pub fn Audit::json(Self) -> @json.Json
+
+pub struct Backtest {
+  trials : Array[Trial]
+  names : Array[String]
+  requests : Int64
+  exact_hits : Int64
+  equal_hits : Int64
+  greedy_hits : Int64
+  moved : Int64
+  wins : Int32
+  losses : Int32
+  ties : Int32
+}
+pub fn Backtest::csv(Self) -> String
+pub fn Backtest::json(Self) -> @json.Json
 
 pub struct BudgetPoint {
   budget : Int32
@@ -127,6 +146,15 @@ pub struct TenantReport {
 }
 pub fn TenantReport::json(Self) -> @json.Json
 
+pub struct TimeWindow {
+  start : Int64
+  cut : Int64
+  stop : Int64
+  left : Int32
+  mid : Int32
+  right : Int32
+}
+
 pub struct Transfer {
   donor : String
   receiver : String
@@ -135,6 +163,22 @@ pub struct Transfer {
   gain : Int64
 }
 pub fn Transfer::json(Self) -> @json.Json
+
+pub struct Trial {
+  span : TimeWindow
+  training : Int32
+  requests : Int32
+  exact : Array[Int32]
+  equal : Array[Int32]
+  greedy : Array[Int32]
+  moved : Int32
+  exact_hits : Int64
+  equal_hits : Int64
+  greedy_hits : Int64
+  per_tenant : Array[Int64]
+  traffic : Array[Int32]
+}
+pub fn Trial::json(Self) -> @json.Json
 
 // Type aliases
 
