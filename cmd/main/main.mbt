@@ -141,6 +141,23 @@ fn run_cli() -> Unit raise {
         .json()
         .stringify(),
       )
+    ["stable", a, l, c, h, w, format] => {
+      let history = @p.split_history(
+        @p.parse_trace(read(a)),
+        @string.parse_int64(h[:]),
+        @string.parse_int(w[:]),
+      )
+      let r = @p.stable_plan(
+        history,
+        @p.parse_limits(read(l)),
+        @string.parse_int(c[:]),
+      )
+      match format {
+        "csv" => println(r.csv())
+        "json" => println(r.json().stringify())
+        _ => raise @p.Invalid("expected csv or json")
+      }
+    }
     ["rolling", a, l, c, h, s] =>
       println(
         Json::array(

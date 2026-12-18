@@ -40,6 +40,10 @@ pub fn rolling(Array[Request], Array[Limit], Int32, Int64, Int64) -> Array[@json
 
 pub fn service_plan(Array[Request], Array[Limit], Int32, Array[Int32]) -> ServiceReport raise PlanError
 
+pub fn split_history(Array[Request], Int64, Int32) -> Array[HistorySlice] raise PlanError
+
+pub fn stable_plan(Array[HistorySlice], Array[Limit], Int32) -> StablePlan raise PlanError
+
 pub fn time_windows(Array[Request], Int64, Int64) -> Array[TimeWindow] raise PlanError
 
 pub fn validate_limits(Array[Limit], Int32) -> Unit raise PlanError
@@ -145,6 +149,13 @@ pub struct Frontier {
 pub fn Frontier::minimum(Self, Int64, Int32) -> Int32? raise PlanError
 pub fn Frontier::plan(Self, Int32) -> Plan raise PlanError
 
+pub(all) struct HistorySlice {
+  start : Int64
+  stop : Int64
+  weight : Int32
+  requests : Array[Request]
+}
+
 pub(all) struct Limit {
   tenant : String
   lower : Int32
@@ -216,6 +227,19 @@ pub(all) struct Request {
   key : String
 }
 
+pub struct ScenarioResult {
+  start : Int64
+  stop : Int64
+  weight : Int32
+  requests : Int32
+  selected : Int64
+  independent : Int64
+  independent_quotas : Array[Int32]
+  equal : Int64
+  last : Int64
+}
+pub fn ScenarioResult::json(Self) -> @json.Json
+
 pub struct ServiceReport {
   requirements : Array[ServiceRequirement]
   required_blocks : Int64?
@@ -236,6 +260,21 @@ pub struct ServiceRequirement {
   shortfall : Int64
 }
 pub fn ServiceRequirement::json(Self) -> @json.Json
+
+pub struct StablePlan {
+  selected : Plan
+  latest : Plan
+  equal : Plan
+  independent_upper : Int64
+  scenarios : Array[ScenarioResult]
+  weighted_requests : Int64
+  total_requests : Int64
+  actual_hits : Int64
+  worst_gap : Int64
+  total_movement : Int64
+}
+pub fn StablePlan::csv(Self) -> String
+pub fn StablePlan::json(Self) -> @json.Json
 
 pub struct StackMeter {
   capacity : Int32
