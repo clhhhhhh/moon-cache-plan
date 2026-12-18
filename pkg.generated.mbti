@@ -16,9 +16,13 @@ pub fn compare(Array[Request], Array[Request], Array[Limit], Int32) -> @json.Jso
 
 pub fn curve(Profile, Int32) -> Array[Int64] raise PlanError
 
+pub fn drift(Array[Request], Array[Request], Array[Limit], Int32) -> DriftReport raise PlanError
+
 pub fn fair_plan(Array[Request], Array[Limit], Int32) -> FairnessReport raise PlanError
 
 pub fn group(Array[Request], Array[Limit]) -> Array[Array[String]] raise PlanError
+
+pub fn locality(Array[String]) -> Locality raise PlanError
 
 pub fn parse_limits(String) -> Array[Limit] raise PlanError
 
@@ -96,6 +100,35 @@ pub struct CapacityReport {
 pub fn CapacityReport::csv(Self) -> String
 pub fn CapacityReport::json(Self) -> @json.Json
 
+pub struct Drift {
+  tenant : String
+  prior : Locality
+  current : Locality
+  shared_keys : Int32
+  novel_requests : Int64
+  key_tv : Double?
+  distance_tv : Double?
+  jaccard : Double?
+  prior_share : Double
+  current_share : Double
+  frozen_capacity : Int32
+  prior_hits : Int64
+  current_hits : Int64
+  best_capacity : Int32
+  best_hits : Int64
+}
+pub fn Drift::json(Self) -> @json.Json
+
+pub struct DriftReport {
+  tenants : Array[Drift]
+  frozen : Plan
+  retrospective : Plan
+  recovered_hits : Int64
+  share_tv : Double
+  moved : Int32
+}
+pub fn DriftReport::json(Self) -> @json.Json
+
 pub struct FairnessReport {
   floor_bps : Int32
   active : Int32
@@ -117,6 +150,22 @@ pub(all) struct Limit {
   lower : Int32
   upper : Int32
 }
+
+pub struct Locality {
+  requests : Int32
+  unique : Int32
+  singletons : Int32
+  maximum_frequency : Int32
+  repeats : Int32
+  immediately_repeated : Int64
+  p50 : Int32?
+  p90 : Int32?
+  p99 : Int32?
+  working90 : Int32
+  top10 : Int64
+  buckets : Array[Int64]
+}
+pub fn Locality::json(Self) -> @json.Json
 
 pub struct MigrationPoint {
   limit : Int32

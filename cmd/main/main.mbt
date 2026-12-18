@@ -122,6 +122,25 @@ fn run_cli() -> Unit raise {
         .json()
         .stringify(),
       )
+    ["drift", a, b, l, c] =>
+      println(
+        @p.drift(
+          @p.parse_trace(read(a)),
+          @p.parse_trace(read(b)),
+          @p.parse_limits(read(l)),
+          @string.parse_int(c[:]),
+        )
+        .json()
+        .stringify(),
+      )
+    ["locality", a, name] =>
+      println(
+        @p.locality(
+          @p.parse_trace(read(a)).filter(x => x.tenant == name).map(x => x.key),
+        )
+        .json()
+        .stringify(),
+      )
     ["rolling", a, l, c, h, s] =>
       println(
         Json::array(
