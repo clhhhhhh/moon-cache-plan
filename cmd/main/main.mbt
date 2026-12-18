@@ -158,6 +158,25 @@ fn run_cli() -> Unit raise {
         _ => raise @p.Invalid("expected csv or json")
       }
     }
+    ["tune", a, l, c, h, k, format] => {
+      let history = @p.split_history(
+        @p.parse_trace(read(a)),
+        @string.parse_int64(h[:]),
+        1,
+      )
+      let settings = @p.policy_grid(@string.parse_int(k[:]), [1, 2, 4])
+      let r = @p.select_policy(
+        history,
+        @p.parse_limits(read(l)),
+        @string.parse_int(c[:]),
+        settings,
+      )
+      match format {
+        "csv" => println(r.csv())
+        "json" => println(r.json().stringify())
+        _ => raise @p.Invalid("expected csv or json")
+      }
+    }
     ["rolling", a, l, c, h, s] =>
       println(
         Json::array(

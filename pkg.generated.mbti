@@ -28,6 +28,8 @@ pub fn parse_limits(String) -> Array[Limit] raise PlanError
 
 pub fn parse_trace(String) -> Array[Request] raise PlanError
 
+pub fn policy_grid(Int32, Array[Int32]) -> Array[Policy] raise PlanError
+
 pub fn prepare(Array[Array[String]], Array[Limit], Int32) -> Problem raise PlanError
 
 pub fn profile(Array[String]) -> Profile raise PlanError
@@ -37,6 +39,8 @@ pub fn replay(Array[String], Int32) -> Int64 raise PlanError
 pub fn replay_fast(Array[String], Int32) -> Int64 raise PlanError
 
 pub fn rolling(Array[Request], Array[Limit], Int32, Int64, Int64) -> Array[@json.Json] raise PlanError
+
+pub fn select_policy(Array[HistorySlice], Array[Limit], Int32, Array[Policy]) -> Selection raise PlanError
 
 pub fn service_plan(Array[Request], Array[Limit], Int32, Array[Int32]) -> ServiceReport raise PlanError
 
@@ -142,6 +146,16 @@ pub struct FairnessReport {
 }
 pub fn FairnessReport::json(Self) -> @json.Json
 
+pub struct FoldScore {
+  period : Int32
+  requests : Int32
+  hits : Int64
+  equal_hits : Int64
+  quotas : Array[Int32]
+  moved : Int32
+}
+pub fn FoldScore::json(Self) -> @json.Json
+
 pub struct Frontier {
   scores : Array[Int64]
   // private fields
@@ -202,6 +216,11 @@ pub(all) struct Plan {
   hits : Int64
 }
 
+pub(all) struct Policy {
+  lookback : Int32
+  weight : Int32
+}
+
 pub struct Problem {
   limits : Array[Limit]
   curves : Array[Array[Int64]]
@@ -239,6 +258,17 @@ pub struct ScenarioResult {
   last : Int64
 }
 pub fn ScenarioResult::json(Self) -> @json.Json
+
+pub struct Selection {
+  candidates : Array[ValidationScore]
+  winner : Int32
+  holdout : FoldScore
+  last_only : FoldScore
+  holdout_start : Int64
+  names : Array[String]
+}
+pub fn Selection::csv(Self) -> String
+pub fn Selection::json(Self) -> @json.Json
 
 pub struct ServiceReport {
   requirements : Array[ServiceRequirement]
@@ -347,6 +377,16 @@ pub struct Trial {
   traffic : Array[Int32]
 }
 pub fn Trial::json(Self) -> @json.Json
+
+pub struct ValidationScore {
+  policy : Policy
+  folds : Array[FoldScore]
+  requests : Int64
+  hits : Int64
+  moved : Int64
+  worst_loss : Int64
+}
+pub fn ValidationScore::json(Self) -> @json.Json
 
 // Type aliases
 
