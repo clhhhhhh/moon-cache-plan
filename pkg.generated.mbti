@@ -105,6 +105,25 @@ pub(all) struct Limit {
   upper : Int32
 }
 
+pub struct MigrationPoint {
+  limit : Int32
+  moved : Int32
+  hits : Int64
+  quotas : Array[Int32]
+}
+pub fn MigrationPoint::json(Self) -> @json.Json
+
+pub struct MigrationReport {
+  before : Plan
+  unconstrained : Plan
+  after : Plan
+  moved : Int32
+  limit : Int32
+  points : Array[MigrationPoint]
+  transfers : Array[Transfer]
+}
+pub fn MigrationReport::json(Self) -> @json.Json
+
 pub(all) struct Plan {
   quotas : Array[Int32]
   hits : Int64
@@ -118,6 +137,8 @@ pub struct Problem {
 pub fn Problem::baseline(Self, greedy~ : Bool) -> Plan
 pub fn Problem::compressed(Self) -> Frontier raise PlanError
 pub fn Problem::margins(Self, Plan) -> Array[(Int64?, Int64?)] raise PlanError
+pub fn Problem::migrate(Self, Array[Int32], Int32) -> MigrationReport raise PlanError
+pub fn Problem::schedule(Self, Array[Int32], Array[Int32]) -> Array[Transfer] raise PlanError
 pub fn Problem::score(Self, Array[Int32]) -> Plan raise PlanError
 pub fn Problem::solve(Self) -> Frontier raise PlanError
 pub fn Problem::transfers(Self, Array[Int32], Int32) -> Array[Transfer] raise PlanError

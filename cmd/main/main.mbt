@@ -83,6 +83,19 @@ fn run_cli() -> Unit raise {
       scan_file(b, planner)
       println(planner.json().stringify())
     }
+    ["migrate", a, l, c, quotas, k] => {
+      let limits = @p.parse_limits(read(l))
+      let problem = @p.prepare(
+        @p.group(@p.parse_trace(read(a)), limits),
+        limits,
+        @string.parse_int(c[:]),
+      )
+      let q = []
+      for token in quotas.split(",") {
+        q.push(@string.parse_int(token))
+      }
+      println(problem.migrate(q, @string.parse_int(k[:])).json().stringify())
+    }
     ["rolling", a, l, c, h, s] =>
       println(
         Json::array(
