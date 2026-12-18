@@ -8,6 +8,8 @@ import {
 // Values
 pub fn audit(Array[Request], Array[Limit], Array[Int32], Int32, Int32) -> Audit raise PlanError
 
+pub fn capacity_report(Array[Request], Array[Limit], Int32, Int32, breakpoints_only? : Bool) -> CapacityReport raise PlanError
+
 pub fn compare(Array[Request], Array[Request], Array[Limit], Int32) -> @json.Json raise PlanError
 
 pub fn curve(Profile, Int32) -> Array[Int64] raise PlanError
@@ -45,6 +47,31 @@ pub struct Audit {
   transfers : Array[Transfer]
 }
 pub fn Audit::json(Self) -> @json.Json
+
+pub struct BudgetPoint {
+  budget : Int32
+  hits : Int64
+  misses : Int64
+  marginal : Int64?
+  moved : Int32?
+  change_count : Int32
+  quotas : Array[Int32]
+}
+pub fn BudgetPoint::json(Self) -> @json.Json
+
+pub struct CapacityReport {
+  tenants : Array[String]
+  requests : Int64
+  cold : Int64
+  minimum : Int32
+  maximum : Int32
+  target_pct : Int32
+  target_budget : Int32?
+  saturation : Int32
+  points : Array[BudgetPoint]
+}
+pub fn CapacityReport::csv(Self) -> String
+pub fn CapacityReport::json(Self) -> @json.Json
 
 pub struct Frontier {
   scores : Array[Int64]
