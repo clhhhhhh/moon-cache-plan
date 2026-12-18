@@ -224,6 +224,15 @@ fn run_cli() -> Unit raise {
         _ => raise @p.Invalid("expected csv or json")
       }
     }
+    ["coverage", a, b, l, c] =>
+      println(
+        @p.coverage_report(
+          @p.parse_trace(read(a)),
+          @p.parse_trace(read(b)),
+          @p.parse_limits(read(l)),
+          @string.parse_int(c[:]),
+        ).stringify(),
+      )
     ["rolling", a, l, c, h, s] =>
       println(
         Json::array(

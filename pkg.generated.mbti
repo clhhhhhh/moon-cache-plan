@@ -16,6 +16,8 @@ pub fn compare(Array[Request], Array[Request], Array[Limit], Int32) -> @json.Jso
 
 pub fn cost_model(Array[Request], Array[Limit], Int32, Array[Int32]) -> CostModel raise PlanError
 
+pub fn coverage_report(Array[Request], Array[Request], Array[Limit], Int32) -> @json.Json raise PlanError
+
 pub fn curve(Profile, Int32) -> Array[Int64] raise PlanError
 
 pub fn deploy(Array[Request], Array[Limit], Int32, Int64, Int32, Int64) -> Deployment raise PlanError
