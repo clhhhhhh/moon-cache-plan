@@ -96,6 +96,32 @@ fn run_cli() -> Unit raise {
       }
       println(problem.migrate(q, @string.parse_int(k[:])).json().stringify())
     }
+    ["service", a, l, c, targets] => {
+      let q = []
+      for token in targets.split(",") {
+        q.push(@string.parse_int(token))
+      }
+      println(
+        @p.service_plan(
+          @p.parse_trace(read(a)),
+          @p.parse_limits(read(l)),
+          @string.parse_int(c[:]),
+          q,
+        )
+        .json()
+        .stringify(),
+      )
+    }
+    ["fair", a, l, c] =>
+      println(
+        @p.fair_plan(
+          @p.parse_trace(read(a)),
+          @p.parse_limits(read(l)),
+          @string.parse_int(c[:]),
+        )
+        .json()
+        .stringify(),
+      )
     ["rolling", a, l, c, h, s] =>
       println(
         Json::array(

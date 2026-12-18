@@ -16,6 +16,8 @@ pub fn compare(Array[Request], Array[Request], Array[Limit], Int32) -> @json.Jso
 
 pub fn curve(Profile, Int32) -> Array[Int64] raise PlanError
 
+pub fn fair_plan(Array[Request], Array[Limit], Int32) -> FairnessReport raise PlanError
+
 pub fn group(Array[Request], Array[Limit]) -> Array[Array[String]] raise PlanError
 
 pub fn parse_limits(String) -> Array[Limit] raise PlanError
@@ -31,6 +33,8 @@ pub fn replay(Array[String], Int32) -> Int64 raise PlanError
 pub fn replay_fast(Array[String], Int32) -> Int64 raise PlanError
 
 pub fn rolling(Array[Request], Array[Limit], Int32, Int64, Int64) -> Array[@json.Json] raise PlanError
+
+pub fn service_plan(Array[Request], Array[Limit], Int32, Array[Int32]) -> ServiceReport raise PlanError
 
 pub fn time_windows(Array[Request], Int64, Int64) -> Array[TimeWindow] raise PlanError
 
@@ -91,6 +95,15 @@ pub struct CapacityReport {
 }
 pub fn CapacityReport::csv(Self) -> String
 pub fn CapacityReport::json(Self) -> @json.Json
+
+pub struct FairnessReport {
+  floor_bps : Int32
+  active : Int32
+  service : ServiceReport
+  rates : Array[Double?]
+  binding : Array[String]
+}
+pub fn FairnessReport::json(Self) -> @json.Json
 
 pub struct Frontier {
   scores : Array[Int64]
@@ -153,6 +166,27 @@ pub(all) struct Request {
   tenant : String
   key : String
 }
+
+pub struct ServiceReport {
+  requirements : Array[ServiceRequirement]
+  required_blocks : Int64?
+  additional_blocks : Int64?
+  budget : Int32
+  achieved : Plan?
+  unconstrained : Plan
+}
+pub fn ServiceReport::json(Self) -> @json.Json
+
+pub struct ServiceRequirement {
+  tenant : String
+  requests : Int32
+  target : Int32
+  required_hits : Int64
+  peak_hits : Int64
+  minimum : Int32?
+  shortfall : Int64
+}
+pub fn ServiceRequirement::json(Self) -> @json.Json
 
 pub struct StackMeter {
   capacity : Int32
