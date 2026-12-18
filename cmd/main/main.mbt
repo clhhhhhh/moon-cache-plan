@@ -192,6 +192,20 @@ fn run_cli() -> Unit raise {
         _ => raise @p.Invalid("expected csv or json")
       }
     }
+    ["sweep", a, b, l, c, s, format] => {
+      let r = @p.sweep(
+        @p.parse_trace(read(a)),
+        @p.parse_trace(read(b)),
+        @p.parse_limits(read(l)),
+        @string.parse_int(c[:]),
+        @string.parse_int(s[:]),
+      )
+      match format {
+        "csv" => println(r.csv())
+        "json" => println(r.json().stringify())
+        _ => raise @p.Invalid("expected csv or json")
+      }
+    }
     ["rolling", a, l, c, h, s] =>
       println(
         Json::array(

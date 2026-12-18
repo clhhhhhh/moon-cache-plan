@@ -50,6 +50,8 @@ pub fn split_history(Array[Request], Int64, Int32) -> Array[HistorySlice] raise 
 
 pub fn stable_plan(Array[HistorySlice], Array[Limit], Int32) -> StablePlan raise PlanError
 
+pub fn sweep(Array[Request], Array[Request], Array[Limit], Int32, Int32) -> Sweep raise PlanError
+
 pub fn time_windows(Array[Request], Int64, Int64) -> Array[TimeWindow] raise PlanError
 
 pub fn validate_limits(Array[Limit], Int32) -> Unit raise PlanError
@@ -374,6 +376,37 @@ pub fn StreamPlanner::begin_measurement(Self) -> Unit
 pub fn StreamPlanner::json(Self) -> @json.Json raise PlanError
 pub fn StreamPlanner::new(Array[Limit], Int32) -> Self raise PlanError
 pub fn StreamPlanner::problem(Self) -> Problem
+
+pub struct Sweep {
+  names : Array[String]
+  training : Int32
+  future : Int32
+  rows : Array[SweepRow]
+  wins : Int32
+  losses : Int32
+  ties : Int32
+  worst_gap : Int64
+  worst_budget : Int32
+}
+pub fn Sweep::csv(Self) -> String
+pub fn Sweep::json(Self) -> @json.Json
+
+pub struct SweepPolicy {
+  quotas : Array[Int32]
+  train_hits : Int64
+  future_hits : Int64
+  future_misses : Int64
+  regret : Int64
+}
+pub fn SweepPolicy::json(Self, Int32, Int32) -> @json.Json
+
+pub struct SweepRow {
+  budget : Int32
+  exact : SweepPolicy
+  greedy : SweepPolicy
+  equal : SweepPolicy
+  hindsight : Int64
+}
 
 pub struct TenantReport {
   name : String
