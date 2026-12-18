@@ -7,7 +7,19 @@ extern "js" fn save(path : String, data : String) -> Unit =
   #| (p,d)=>require('node:fs').writeFileSync(p,d)
 
 ///|
-fn main raise {
+extern "js" fn fail(message : String) -> Unit =
+  #| message => {console.error(message);process.exitCode=2}
+
+///|
+fn main {
+  run_cli() catch {
+    @p.Invalid(reason) => fail(reason)
+    _ => fail("invalid integer or command argument")
+  }
+}
+
+///|
+fn run_cli() -> Unit raise {
   match @env.args()[2:] {
     ["audit", a, l, c, quotas, k] => {
       let q = []
@@ -52,6 +64,24 @@ fn main raise {
         "json" => println(report.json().stringify())
         _ => raise @p.Invalid("expected csv or json")
       }
+    }
+    ["stream", path, l, c] => {
+      let planner = @p.StreamPlanner::new(
+        @p.parse_limits(read(l)),
+        @string.parse_int(c[:]),
+      )
+      scan_file(path, planner)
+      println(planner.json().stringify())
+    }
+    ["warm", a, b, l, c] => {
+      let planner = @p.StreamPlanner::new(
+        @p.parse_limits(read(l)),
+        @string.parse_int(c[:]),
+      )
+      scan_file(a, planner)
+      planner.begin_measurement()
+      scan_file(b, planner)
+      println(planner.json().stringify())
     }
     ["rolling", a, l, c, h, s] =>
       println(

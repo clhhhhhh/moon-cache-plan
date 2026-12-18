@@ -133,6 +133,31 @@ pub(all) struct Request {
   key : String
 }
 
+pub struct StackMeter {
+  capacity : Int32
+  // private fields
+}
+pub fn StackMeter::begin_measurement(Self) -> Unit
+pub fn StackMeter::compactions(Self) -> Int64
+pub fn StackMeter::curve(Self) -> Array[Int64]
+pub fn StackMeter::misses_at_limit(Self) -> Int64
+pub fn StackMeter::new(Int32) -> Self raise PlanError
+pub fn StackMeter::observe(Self, String) -> Int32? raise PlanError
+pub fn StackMeter::requests(Self) -> Int64
+pub fn StackMeter::resident(Self) -> Int32
+pub fn StackMeter::restore(Int32, Array[String]) -> Self raise PlanError
+pub fn StackMeter::snapshot(Self) -> Array[String]
+
+pub struct StreamPlanner {
+  budget : Int32
+  // private fields
+}
+pub fn StreamPlanner::add(Self, Request) -> Unit raise PlanError
+pub fn StreamPlanner::begin_measurement(Self) -> Unit
+pub fn StreamPlanner::json(Self) -> @json.Json raise PlanError
+pub fn StreamPlanner::new(Array[Limit], Int32) -> Self raise PlanError
+pub fn StreamPlanner::problem(Self) -> Problem
+
 pub struct TenantReport {
   name : String
   requests : Int32
