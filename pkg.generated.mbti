@@ -16,6 +16,8 @@ pub fn compare(Array[Request], Array[Request], Array[Limit], Int32) -> @json.Jso
 
 pub fn curve(Profile, Int32) -> Array[Int64] raise PlanError
 
+pub fn deploy(Array[Request], Array[Limit], Int32, Int64, Int32, Int64) -> Deployment raise PlanError
+
 pub fn drift(Array[Request], Array[Request], Array[Limit], Int32) -> DriftReport raise PlanError
 
 pub fn fair_plan(Array[Request], Array[Limit], Int32) -> FairnessReport raise PlanError
@@ -94,6 +96,12 @@ pub struct BudgetPoint {
 }
 pub fn BudgetPoint::json(Self) -> @json.Json
 
+pub struct CacheFleet {
+  // private fields
+}
+pub fn CacheFleet::advance(Self, Array[Limit], Array[Int32], Array[Request]) -> PeriodOutcome raise PlanError
+pub fn CacheFleet::new(Array[Limit], Int32, Array[Int32]) -> Self raise PlanError
+
 pub struct CapacityReport {
   tenants : Array[String]
   requests : Int64
@@ -107,6 +115,30 @@ pub struct CapacityReport {
 }
 pub fn CapacityReport::csv(Self) -> String
 pub fn CapacityReport::json(Self) -> @json.Json
+
+pub struct Deployment {
+  names : Array[String]
+  steps : Array[DeploymentStep]
+  requests : Int64
+  adjusted_hits : Int64
+  frozen_hits : Int64
+  equal_hits : Int64
+  moved : Int64
+  discarded : Int64
+}
+pub fn Deployment::csv(Self) -> String
+pub fn Deployment::json(Self) -> @json.Json
+
+pub struct DeploymentStep {
+  start : Int64
+  stop : Int64
+  requests : Int32
+  predicted_gain : Int64
+  adjusted : PeriodOutcome
+  frozen : PeriodOutcome
+  equal : PeriodOutcome
+}
+pub fn DeploymentStep::json(Self) -> @json.Json
 
 pub struct Drift {
   tenant : String
@@ -210,6 +242,18 @@ pub struct MigrationReport {
   transfers : Array[Transfer]
 }
 pub fn MigrationReport::json(Self) -> @json.Json
+
+pub struct PeriodOutcome {
+  quotas : Array[Int32]
+  resident_before : Array[Int32]
+  resident_after : Array[Int32]
+  discarded : Array[Int32]
+  hits : Array[Int64]
+  requests : Array[Int32]
+  total : Int64
+  moved : Int32
+}
+pub fn PeriodOutcome::json(Self) -> @json.Json
 
 pub(all) struct Plan {
   quotas : Array[Int32]

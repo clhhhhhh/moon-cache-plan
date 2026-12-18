@@ -177,6 +177,21 @@ fn run_cli() -> Unit raise {
         _ => raise @p.Invalid("expected csv or json")
       }
     }
+    ["deploy", a, l, c, h, k, g, format] => {
+      let r = @p.deploy(
+        @p.parse_trace(read(a)),
+        @p.parse_limits(read(l)),
+        @string.parse_int(c[:]),
+        @string.parse_int64(h[:]),
+        @string.parse_int(k[:]),
+        @string.parse_int64(g[:]),
+      )
+      match format {
+        "csv" => println(r.csv())
+        "json" => println(r.json().stringify())
+        _ => raise @p.Invalid("expected csv or json")
+      }
+    }
     ["rolling", a, l, c, h, s] =>
       println(
         Json::array(
