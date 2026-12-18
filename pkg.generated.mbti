@@ -6,6 +6,8 @@ import {
 }
 
 // Values
+pub fn audit(Array[Request], Array[Limit], Array[Int32], Int32, Int32) -> Audit raise PlanError
+
 pub fn compare(Array[Request], Array[Request], Array[Limit], Int32) -> @json.Json raise PlanError
 
 pub fn curve(Profile, Int32) -> Array[Int64] raise PlanError
@@ -34,6 +36,16 @@ pub(all) suberror PlanError {
 }
 
 // Types and methods
+pub struct Audit {
+  budget : Int32
+  total_requests : Int64
+  hits : Int64
+  optimum : Int64
+  tenants : Array[TenantReport]
+  transfers : Array[Transfer]
+}
+pub fn Audit::json(Self) -> @json.Json
+
 pub struct Frontier {
   scores : Array[Int64]
   // private fields
@@ -60,7 +72,9 @@ pub struct Problem {
 pub fn Problem::baseline(Self, greedy~ : Bool) -> Plan
 pub fn Problem::compressed(Self) -> Frontier raise PlanError
 pub fn Problem::margins(Self, Plan) -> Array[(Int64?, Int64?)] raise PlanError
+pub fn Problem::score(Self, Array[Int32]) -> Plan raise PlanError
 pub fn Problem::solve(Self) -> Frontier raise PlanError
+pub fn Problem::transfers(Self, Array[Int32], Int32) -> Array[Transfer] raise PlanError
 
 pub(all) struct Profile {
   cold : Int32
@@ -72,6 +86,28 @@ pub(all) struct Request {
   tenant : String
   key : String
 }
+
+pub struct TenantReport {
+  name : String
+  requests : Int32
+  cold : Int32
+  capacity : Int32
+  hits : Int64
+  loss : Int64?
+  gain : Int64?
+  equivalent_min : Int32
+  next_improvement : Int32?
+}
+pub fn TenantReport::json(Self) -> @json.Json
+
+pub struct Transfer {
+  donor : String
+  receiver : String
+  blocks : Int32
+  loss : Int64
+  gain : Int64
+}
+pub fn Transfer::json(Self) -> @json.Json
 
 // Type aliases
 

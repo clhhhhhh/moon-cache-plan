@@ -9,6 +9,23 @@ extern "js" fn save(path : String, data : String) -> Unit =
 ///|
 fn main raise {
   match @env.args()[2:] {
+    ["audit", a, l, c, quotas, k] => {
+      let q = []
+      for token in quotas.split(",") {
+        q.push(@string.parse_int(token))
+      }
+      println(
+        @p.audit(
+          @p.parse_trace(read(a)),
+          @p.parse_limits(read(l)),
+          q,
+          @string.parse_int(c[:]),
+          @string.parse_int(k[:]),
+        )
+        .json()
+        .stringify(),
+      )
+    }
     ["rolling", a, l, c, h, s] =>
       println(
         Json::array(
