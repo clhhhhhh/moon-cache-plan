@@ -14,6 +14,8 @@ pub fn capacity_report(Array[Request], Array[Limit], Int32, Int32, breakpoints_o
 
 pub fn compare(Array[Request], Array[Request], Array[Limit], Int32) -> @json.Json raise PlanError
 
+pub fn cost_model(Array[Request], Array[Limit], Int32, Array[Int32]) -> CostModel raise PlanError
+
 pub fn curve(Profile, Int32) -> Array[Int64] raise PlanError
 
 pub fn deploy(Array[Request], Array[Limit], Int32, Int64, Int32, Int64) -> Deployment raise PlanError
@@ -117,6 +119,42 @@ pub struct CapacityReport {
 }
 pub fn CapacityReport::csv(Self) -> String
 pub fn CapacityReport::json(Self) -> @json.Json
+
+pub struct CostItem {
+  name : String
+  quota : Int32
+  hits : Int64
+  requests : Int32
+  price : Int32
+  miss_cost : Int64
+  block_cost : Int64
+}
+pub fn CostItem::json(Self) -> @json.Json
+
+pub struct CostModel {
+  minimum : Int32
+  maximum : Int32
+  // private fields
+}
+pub fn CostModel::choose(Self, Int32) -> CostReport raise PlanError
+pub fn CostModel::price_range(Self, Int32) -> (Int64, Int64?)? raise PlanError
+
+pub struct CostReport {
+  selected : Int32
+  unused : Int32
+  block_price : Int32
+  miss_cost : Int64
+  block_cost : Int64
+  total : Int64
+  hits : Int64
+  items : Array[CostItem]
+  equal_cost : Int64
+  hit_optimal_cost : Int64
+  lower_price : Int64
+  upper_price : Int64?
+}
+pub fn CostReport::csv(Self) -> String
+pub fn CostReport::json(Self) -> @json.Json
 
 pub struct Deployment {
   names : Array[String]

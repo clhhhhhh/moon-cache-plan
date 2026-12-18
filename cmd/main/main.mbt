@@ -206,6 +206,24 @@ fn run_cli() -> Unit raise {
         _ => raise @p.Invalid("expected csv or json")
       }
     }
+    ["cost", a, l, c, prices, b, format] => {
+      let q = []
+      for token in prices.split(",") {
+        q.push(@string.parse_int(token))
+      }
+      let model = @p.cost_model(
+        @p.parse_trace(read(a)),
+        @p.parse_limits(read(l)),
+        @string.parse_int(c[:]),
+        q,
+      )
+      let r = model.choose(@string.parse_int(b[:]))
+      match format {
+        "csv" => println(r.csv())
+        "json" => println(r.json().stringify())
+        _ => raise @p.Invalid("expected csv or json")
+      }
+    }
     ["rolling", a, l, c, h, s] =>
       println(
         Json::array(
