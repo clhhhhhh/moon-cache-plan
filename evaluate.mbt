@@ -10,7 +10,7 @@ pub fn compare(
     raise Invalid("empty train or time overlap")
   }
   let p = prepare(group(train, limits), limits, budget)
-  let front = p.solve()
+  let front = p.compressed()
   let exact = front.plan(budget)
   let equal = p.baseline(greedy=false)
   let greedy = p.baseline(greedy=true)

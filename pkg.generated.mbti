@@ -58,6 +58,7 @@ pub struct Problem {
   budget : Int32
 }
 pub fn Problem::baseline(Self, greedy~ : Bool) -> Plan
+pub fn Problem::compressed(Self) -> Frontier raise PlanError
 pub fn Problem::margins(Self, Plan) -> Array[(Int64?, Int64?)] raise PlanError
 pub fn Problem::solve(Self) -> Frontier raise PlanError
 
