@@ -24,7 +24,9 @@ with tempfile.TemporaryDirectory() as folder:
             reports[name] = rows
         else:
             reports[name] = json.loads(out)
-    assert len(reports) == 21
+    assert len(reports) == 23
+    assert reports["adapt"]["fixed"] == 0
+    assert reports["admit"]["plain"] == 0
     assert reports["joint"]["plans"]["joint"]["train_hits"] == 4
     assert reports["stream"]["quotas"] == [2, 0]
     assert reports["coverage"]["future_requests_on_new_keys"] == 2
@@ -33,4 +35,4 @@ with tempfile.TemporaryDirectory() as folder:
     bad = subprocess.run(["node", cli, "coverage", files["T"], files["T"], files["L"], "2"],
                          capture_output=True, cwd=folder)
     assert bad.returncode == 2 and b"holdout" in bad.stderr
-print("21 CLI examples and overlapping holdout rejection passed")
+print("23 CLI examples and overlapping holdout rejection passed")
