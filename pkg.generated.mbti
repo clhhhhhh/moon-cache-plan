@@ -44,6 +44,8 @@ pub fn replay(Array[String], Int32) -> Int64 raise PlanError
 
 pub fn replay_fast(Array[String], Int32) -> Int64 raise PlanError
 
+pub fn replay_slru(Array[String], Int32, Int32) -> Int64 raise PlanError
+
 pub fn rolling(Array[Request], Array[Limit], Int32, Int64, Int64) -> Array[@json.Json] raise PlanError
 
 pub fn select_policy(Array[HistorySlice], Array[Limit], Int32, Array[Policy]) -> Selection raise PlanError
