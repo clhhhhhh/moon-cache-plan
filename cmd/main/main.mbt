@@ -21,6 +21,54 @@ fn main {
 ///|
 fn run_cli() -> Unit raise {
   match @env.args()[2:] {
+    ["adapt", a, b, l, c, w] =>
+      println(
+        @p.adaptive_replay(
+          @p.parse_trace(read(a)),
+          @p.parse_trace(read(b)),
+          @p.parse_limits(read(l)),
+          @string.parse_int(c[:]),
+          @string.parse_int(w[:]),
+        ).stringify(),
+      )
+    ["admit", a, l, quotas, sizes] => {
+      let limits = @p.parse_limits(read(l))
+      let groups = @p.group(@p.parse_trace(read(a)), limits)
+      let q = []
+      let k = []
+      for x in quotas.split(",") {
+        q.push(@string.parse_int(x))
+      }
+      for x in sizes.split(",") {
+        k.push(@string.parse_int(x))
+      }
+      if q.length() != limits.length() || k.length() != limits.length() {
+        raise @p.Invalid("one quota and protected size per tenant required")
+      }
+      let mut plain = 0L
+      let mut ties = 0L
+      let mut tiny = 0L
+      for i, t in limits {
+        if q[i] < t.lower || q[i] > t.upper {
+          raise @p.Invalid("quota outside limits")
+        }
+        plain += @p.replay_slru(groups[i], q[i], k[i])
+        ties += @p.replay_slru(
+          groups[i],
+          q[i],
+          k[i],
+          tiny=true,
+          admit_ties=true,
+        )
+        tiny += @p.replay_slru(groups[i], q[i], k[i], tiny=true)
+      }
+      let report : Json = {
+        "ties": ties.to_int(),
+        "plain": plain.to_int(),
+        "tiny": tiny.to_int(),
+      }
+      println(report.stringify())
+    }
     ["joint", a, b, l, c, s] =>
       println(
         @p.joint(

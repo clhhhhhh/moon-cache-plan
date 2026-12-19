@@ -6,6 +6,8 @@ import {
 }
 
 // Values
+pub fn adaptive_replay(Array[Request], Array[Request], Array[Limit], Int32, Int32) -> @json.Json raise PlanError
+
 pub fn audit(Array[Request], Array[Limit], Array[Int32], Int32, Int32) -> Audit raise PlanError
 
 pub fn backtest(Array[Request], Array[Limit], Int32, Int64, Int64) -> Backtest raise PlanError
@@ -46,7 +48,7 @@ pub fn replay(Array[String], Int32) -> Int64 raise PlanError
 
 pub fn replay_fast(Array[String], Int32) -> Int64 raise PlanError
 
-pub fn replay_slru(Array[String], Int32, Int32) -> Int64 raise PlanError
+pub fn replay_slru(Array[String], Int32, Int32, tiny? : Bool, admit_ties? : Bool) -> Int64 raise PlanError
 
 pub fn rolling(Array[Request], Array[Limit], Int32, Int64, Int64) -> Array[@json.Json] raise PlanError
 

@@ -5,16 +5,22 @@ pub fn replay_slru(
   keys : Array[String],
   capacity : Int32,
   protected_blocks : Int32,
+  tiny~ : Bool = false,
+  admit_ties~ : Bool = false,
 ) -> Int64 raise PlanError {
   if capacity < 0 ||
     protected_blocks < 0 ||
     (protected_blocks > 0 && protected_blocks >= capacity) {
     raise Invalid("reserve at least one probation block")
   }
-  if protected_blocks == 0 {
+  if capacity == 0 || (protected_blocks == 0 && !tiny) {
     return replay_fast(keys, capacity)
   }
   let n = capacity.min(keys.length())
+  if tiny && n > 1000000 {
+    raise Invalid("sketch capacity limit")
+  }
+  let sketch = Sketch::new(if tiny { n } else { 0 })
   let prev = Array::make(n, -1)
   let next = Array::make(n, -1)
   let ids = Array::make(n, "")
@@ -50,10 +56,14 @@ pub fn replay_slru(
   let mut count = 0
   let mut hits = 0L
   for key in keys {
+    let frequency = if tiny { sketch.frequency(key, true) } else { 0 }
     match slots.get(key) {
       Some(i) => {
         hits += 1L
-        if hot[i] {
+        if protected_blocks == 0 {
+          detach(i, 0)
+          attach(i, 0)
+        } else if hot[i] {
           if i != head[1] {
             detach(i, 1)
             attach(i, 1)
@@ -75,6 +85,12 @@ pub fn replay_slru(
           slots.length()
         } else {
           let old = tail[0]
+          if tiny {
+            let victim = sketch.frequency(ids[old], false)
+            if frequency < victim || (frequency == victim && !admit_ties) {
+              continue
+            }
+          }
           detach(old, 0)
           slots.remove(ids[old])
           old
