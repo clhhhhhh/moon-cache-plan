@@ -58,11 +58,12 @@ def run(rows, budget):
     return [result["train_requests"],result["future_requests"],*(p[k] for k in ["train_hits","future_hits"] for p in [plans["exact"],plans["equal"],plans["greedy"]])]
 
 
-with Path("experiments.csv").open("w",newline="") as f:
-    writer = csv.writer(f, lineterminator="\n")
-    writer.writerow("kind,seed,budget,train,future,dp_train,equal_train,greedy_train,dp_future,equal_future,greedy_future".split(","))
-    for kind in ["uniform","cycle","hot","shift"]:
-        for seed in [7,42,2026]:
-            writer.writerow([kind,seed,64,*run(list(synthetic(kind,seed)),64)])
-    if len(sys.argv)>1:
-        writer.writerow(["twitter-shards",0,1024,*run(list(twitter(Path(sys.argv[1]))),1024)])
+if __name__ == "__main__":
+    with Path("experiments.csv").open("w",newline="") as f:
+        writer = csv.writer(f, lineterminator="\n")
+        writer.writerow("kind,seed,budget,train,future,dp_train,equal_train,greedy_train,dp_future,equal_future,greedy_future".split(","))
+        for kind in ["uniform","cycle","hot","shift"]:
+            for seed in [7,42,2026]:
+                writer.writerow([kind,seed,64,*run(list(synthetic(kind,seed)),64)])
+        if len(sys.argv)>1:
+            writer.writerow(["twitter-shards",0,1024,*run(list(twitter(Path(sys.argv[1]))),1024)])

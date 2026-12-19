@@ -28,6 +28,8 @@ pub fn fair_plan(Array[Request], Array[Limit], Int32) -> FairnessReport raise Pl
 
 pub fn group(Array[Request], Array[Limit]) -> Array[Array[String]] raise PlanError
 
+pub fn joint(Array[Request], Array[Request], Array[Limit], Int32, Int32) -> @json.Json raise PlanError
+
 pub fn locality(Array[String]) -> Locality raise PlanError
 
 pub fn parse_limits(String) -> Array[Limit] raise PlanError

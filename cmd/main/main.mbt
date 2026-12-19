@@ -21,6 +21,16 @@ fn main {
 ///|
 fn run_cli() -> Unit raise {
   match @env.args()[2:] {
+    ["joint", a, b, l, c, s] =>
+      println(
+        @p.joint(
+          @p.parse_trace(read(a)),
+          @p.parse_trace(read(b)),
+          @p.parse_limits(read(l)),
+          @string.parse_int(c[:]),
+          @string.parse_int(s[:]),
+        ).stringify(),
+      )
     ["audit", a, l, c, quotas, k] => {
       let q = []
       for token in quotas.split(",") {
