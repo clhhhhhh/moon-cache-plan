@@ -1,0 +1,392 @@
+{
+  "uniform": {
+    "tenants": [
+      "0",
+      "1",
+      "2",
+      "3"
+    ],
+    "budget": 64,
+    "stride": 1,
+    "train_requests": 14000,
+    "future_requests": 6000,
+    "plans": {
+      "equal": {
+        "quotas": [
+          16,
+          16,
+          16,
+          16
+        ],
+        "protected_blocks": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "train_hits": 225,
+        "future_hits": 101
+      },
+      "exact": {
+        "quotas": [
+          0,
+          25,
+          0,
+          39
+        ],
+        "protected_blocks": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "train_hits": 251,
+        "future_hits": 91
+      },
+      "segmented_equal": {
+        "quotas": [
+          16,
+          16,
+          16,
+          16
+        ],
+        "protected_blocks": [
+          8,
+          4,
+          4,
+          4
+        ],
+        "train_hits": 253,
+        "future_hits": 106
+      },
+      "joint": {
+        "quotas": [
+          12,
+          34,
+          2,
+          16
+        ],
+        "protected_blocks": [
+          6,
+          8,
+          1,
+          4
+        ],
+        "train_hits": 270,
+        "future_hits": 108
+      }
+    }
+  },
+  "cycle": {
+    "tenants": [
+      "0",
+      "1",
+      "2",
+      "3"
+    ],
+    "budget": 64,
+    "stride": 1,
+    "train_requests": 14000,
+    "future_requests": 6000,
+    "plans": {
+      "equal": {
+        "quotas": [
+          16,
+          16,
+          16,
+          16
+        ],
+        "protected_blocks": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "train_hits": 3492,
+        "future_hits": 1492
+      },
+      "exact": {
+        "quotas": [
+          8,
+          20,
+          36,
+          0
+        ],
+        "protected_blocks": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "train_hits": 10436,
+        "future_hits": 4436
+      },
+      "segmented_equal": {
+        "quotas": [
+          16,
+          16,
+          16,
+          16
+        ],
+        "protected_blocks": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "train_hits": 3492,
+        "future_hits": 1492
+      },
+      "joint": {
+        "quotas": [
+          8,
+          20,
+          36,
+          0
+        ],
+        "protected_blocks": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "train_hits": 10436,
+        "future_hits": 4436
+      }
+    }
+  },
+  "hot": {
+    "tenants": [
+      "0",
+      "1",
+      "2",
+      "3"
+    ],
+    "budget": 64,
+    "stride": 1,
+    "train_requests": 14000,
+    "future_requests": 6000,
+    "plans": {
+      "equal": {
+        "quotas": [
+          16,
+          16,
+          16,
+          16
+        ],
+        "protected_blocks": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "train_hits": 10456,
+        "future_hits": 4474
+      },
+      "exact": {
+        "quotas": [
+          16,
+          16,
+          16,
+          16
+        ],
+        "protected_blocks": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "train_hits": 10456,
+        "future_hits": 4474
+      },
+      "segmented_equal": {
+        "quotas": [
+          16,
+          16,
+          16,
+          16
+        ],
+        "protected_blocks": [
+          12,
+          12,
+          12,
+          12
+        ],
+        "train_hits": 11193,
+        "future_hits": 4795
+      },
+      "joint": {
+        "quotas": [
+          20,
+          14,
+          15,
+          15
+        ],
+        "protected_blocks": [
+          10,
+          12,
+          11,
+          13
+        ],
+        "train_hits": 11201,
+        "future_hits": 4794
+      }
+    }
+  },
+  "shift": {
+    "tenants": [
+      "0",
+      "1",
+      "2",
+      "3"
+    ],
+    "budget": 64,
+    "stride": 1,
+    "train_requests": 14000,
+    "future_requests": 6000,
+    "plans": {
+      "equal": {
+        "quotas": [
+          16,
+          16,
+          16,
+          16
+        ],
+        "protected_blocks": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "train_hits": 8519,
+        "future_hits": 3684
+      },
+      "exact": {
+        "quotas": [
+          8,
+          20,
+          36,
+          0
+        ],
+        "protected_blocks": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "train_hits": 10436,
+        "future_hits": 2461
+      },
+      "segmented_equal": {
+        "quotas": [
+          16,
+          16,
+          16,
+          16
+        ],
+        "protected_blocks": [
+          0,
+          0,
+          14,
+          0
+        ],
+        "train_hits": 8619,
+        "future_hits": 3699
+      },
+      "joint": {
+        "quotas": [
+          8,
+          20,
+          36,
+          0
+        ],
+        "protected_blocks": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "train_hits": 10436,
+        "future_hits": 2461
+      }
+    }
+  },
+  "twitter": {
+    "tenants": [
+      "0",
+      "1",
+      "2",
+      "3"
+    ],
+    "budget": 1024,
+    "stride": 64,
+    "train_requests": 698731,
+    "future_requests": 301269,
+    "plans": {
+      "equal": {
+        "quotas": [
+          256,
+          256,
+          256,
+          256
+        ],
+        "protected_blocks": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "train_hits": 449708,
+        "future_hits": 192836
+      },
+      "exact": {
+        "quotas": [
+          254,
+          213,
+          265,
+          292
+        ],
+        "protected_blocks": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "train_hits": 449927,
+        "future_hits": 192860
+      },
+      "segmented_equal": {
+        "quotas": [
+          256,
+          256,
+          256,
+          256
+        ],
+        "protected_blocks": [
+          128,
+          128,
+          128,
+          128
+        ],
+        "train_hits": 454975,
+        "future_hits": 195077
+      },
+      "joint": {
+        "quotas": [
+          254,
+          213,
+          265,
+          292
+        ],
+        "protected_blocks": [
+          127,
+          106,
+          132,
+          146
+        ],
+        "train_hits": 455058,
+        "future_hits": 195082
+      }
+    }
+  }
+}
