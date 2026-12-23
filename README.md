@@ -60,7 +60,7 @@ compare 最后一个参数是输出文件路径，会覆盖同名文件。结果
 
 joint 在每个合法容量保留普通 LRU，并在步长的整数倍、容量边界、平分和原精确解对应的容量上尝试 25%、50%、75%、90% 保护区，块数向下取整。每个容量选训练命中最多的策略，并列时保留较小保护区。动态规划在这些候选中求最优。步长 1 覆盖所有整数容量。分段回放累计超过 2.5 亿次请求时会报错，可提高步长。验证期从空缓存开始，配额和保护区均冻结。
 
-执行 `moon build --target js` 后运行 `python -B tools/joint.py _build/data/twitter.csv`。省略路径可只跑四组合成数据。Python 使用独立的 OrderedDict 回放核对训练和验证命中数。[完整配额和实测结果](joint-results.json)对应下表，各列为验证期命中次数。
+执行 `moon build --target js` 后运行 `python -B tools/joint.py _build/data/twitter.csv`。省略路径可只跑四组合成数据。Python 使用独立的 OrderedDict 回放核对训练和验证命中数。[完整配额和实测结果](reports/joint-results.json)对应下表，各列为验证期命中次数。
 
 | 负载 | 平分 LRU | 优化配额 LRU | 平分加分段选择 | 联合方案 |
 |---|---:|---:|---:|---:|
@@ -74,7 +74,7 @@ joint 在每个合法容量保留普通 LRU，并在步长的整数倍、容量�
 
 ## 频率准入和滚动配额
 
-在热点迁移样例里，滚动调额比固定配额多命中 1602 次。在 Twitter 模拟分区中，两种频率准入都降低了命中数。两项实验使用不同的对照组，详见[实验过程与逐窗口分析](docs/policies.md)和[原始记录](policy-results.json)。
+在热点迁移样例里，滚动调额比固定配额多命中 1602 次。在 Twitter 模拟分区中，两种频率准入都降低了命中数。两项实验使用不同的对照组，详见[实验过程与逐窗口分析](docs/policies.md)和[原始记录](reports/policy-results.json)。
 
 ## 算法与限制
 
@@ -82,18 +82,18 @@ Fenwick 树标记每个键的最近出现位置。重用距离小于容量时命
 
 N 条请求、T 个租户、预算 B，曲线计算耗时 O(N log N + TB)，求解最坏 O(TB²)，回溯表空间 O(TB)。限制为每租户 5000 万条请求、500 万个预算状态、5000 万次估计转移。CLI 在内存中加载文件，实际可用规模还取决于堆内存。不处理 TTL、可变大小对象和共享淘汰队列。
 
-[算法说明](docs/算法.md) · [库接口](pkg.generated.mbti) · [实验记录](experiments.csv) · [计时数据](timings.csv)
+[算法说明](docs/算法.md) · [库接口](pkg.generated.mbti) · [实验记录](reports/experiments.csv) · [计时数据](reports/timings.csv)
 
 ## 实验复现
 
 ~~~sh
 moon build --target js
 python -B tools/experiment.py _build/data/twitter.csv
-node --max-old-space-size=4096 _build/js/debug/build/cmd/bench/bench.js > timings.csv
+node --max-old-space-size=4096 _build/js/debug/build/cmd/bench/bench.js > reports/timings.csv
 python -B tools/charts.py
 ~~~
 
-请先将 [libCacheSim 示例轨迹](https://github.com/1a1a11a/libCacheSim/blob/develop/data/twitter_cluster52.csv) 保存为上面的输入文件。脚本检查 Git blob 校验值，未提供文件参数时只跑合成实验。脚本会改写实验结果。计时输出请使用 UTF-8 或 ASCII，Windows PowerShell 5 可用管道接 Set-Content timings.csv -Encoding ascii。绘图需要 matplotlib。
+请先将 [libCacheSim 示例轨迹](https://github.com/1a1a11a/libCacheSim/blob/develop/data/twitter_cluster52.csv) 保存为上面的输入文件。脚本检查 Git blob 校验值，未提供文件参数时只跑合成实验。脚本会改写实验结果。计时输出请使用 UTF-8 或 ASCII，Windows PowerShell 5 可用管道接 Set-Content reports/timings.csv -Encoding ascii。绘图需要 matplotlib。
 
 公开轨迹共 100 万条记录，按对象编号模 4 模拟分区，同一对象固定归属一个分区，忽略原始字节大小和未来访问列。按请求数约 70% 切分，同一时间戳归入同一侧。预算 1024 块，后 301269 条请求中精确方案命中 192860 次，平分 192836 次，贪心 192848 次。分区是人工构造的，不能据此推断真实租户节省的内存。
 
@@ -103,4 +103,4 @@ python -B tools/charts.py
 
 Apache-2.0。算法背景见[重用距离研究](https://www.cs.rochester.edu/~cding/Documents/Publications/toplasDPLA.pdf)及[缓存分区研究](https://digitalcommons.mtu.edu/michigantech-p/739/)。公开轨迹仅用作外部输入，未随仓库分发。
 
-![Benchmark results](results.png)
+![Benchmark results](reports/results.png)

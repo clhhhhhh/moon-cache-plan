@@ -7,10 +7,10 @@ import matplotlib
 matplotlib.use("Agg")
 from matplotlib import pyplot as plt
 
-with open("timings.csv") as f:
+with open("reports/timings.csv") as f:
     samples = list(csv.DictReader(f))
 assert len(samples) == 60
-with open("experiments.csv") as f:
+with open("reports/experiments.csv") as f:
     trials = list(csv.DictReader(f))
 fig, axes = plt.subplots(1, 3, figsize=(15, 4.5), layout="constrained")
 colors = ["#145B79", "#DC6E35", "#358369", "#855EA8"]
@@ -39,4 +39,4 @@ axes[2].set(title="4 tenants | 64 blocks",xlabel="Requests",ylabel="Median milli
 axes[2].legend()
 for ax in axes:
     ax.spines[["top","right"]].set_visible(False)
-fig.savefig("results.png",dpi=140)
+fig.savefig("reports/results.png",dpi=140)

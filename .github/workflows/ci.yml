@@ -14,6 +14,7 @@ jobs:
           curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
           echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
       - run: moon version --all
+      - run: moon fmt --check
       - run: moon check --deny-warn
       - run: moon build --deny-warn
       - run: moon test --deny-warn
@@ -25,3 +26,5 @@ jobs:
       - run: python3 -B tools/smoke.py
       - run: python3 -B tools/joint.py
       - run: python3 -B tools/policies.py
+      - run: moon info
+      - run: git diff --exit-code

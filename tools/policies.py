@@ -125,7 +125,7 @@ def measure(rows, base, window):
         return dict(admission=admission, window=window, rolling=rolling)
 
 
-base = json.loads(Path("joint-results.json").read_text())
+base = json.loads(Path("reports/joint-results.json").read_text())
 results = {kind: measure(list(synthetic(kind, 42)), base[kind], 1024)
            for kind in ("uniform", "cycle", "hot", "shift")}
 if len(sys.argv) > 1:

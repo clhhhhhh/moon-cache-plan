@@ -59,7 +59,7 @@ def run(rows, budget):
 
 
 if __name__ == "__main__":
-    with Path("experiments.csv").open("w",newline="") as f:
+    with Path("reports/experiments.csv").open("w",newline="") as f:
         writer = csv.writer(f, lineterminator="\n")
         writer.writerow("kind,seed,budget,train,future,dp_train,equal_train,greedy_train,dp_future,equal_future,greedy_future".split(","))
         for kind in ["uniform","cycle","hot","shift"]:

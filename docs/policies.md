@@ -2,7 +2,7 @@
 
 ## 为什么做这两组实验
 
-之前的[联合优化实验](../joint-results.json)中，Twitter 模拟分区采用平分 LRU 时命中 192836 次。单独优化配额得到 192860 次，平分并启用分段选择达到 195077 次，联合优化得到 195082 次。分段策略贡献了主要增量，但在热点迁移样例中，联合方案只命中 2461 次，落后于平分 LRU 的 3684 次。
+之前的[联合优化实验](../reports/joint-results.json)中，Twitter 模拟分区采用平分 LRU 时命中 192836 次。单独优化配额得到 192860 次，平分并启用分段选择达到 195077 次，联合优化得到 195082 次。分段策略贡献了主要增量，但在热点迁移样例中，联合方案只命中 2461 次，落后于平分 LRU 的 3684 次。
 
 这次先固定联合方案的配额和保护区，只改准入规则。随后另做一组普通 LRU 回放，只改配额更新时机。两组增量不能相加。
 
@@ -16,7 +16,7 @@ python -B tools/joint.py _build/data/twitter.csv
 python -B tools/policies.py _build/data/twitter.csv
 ~~~
 
-第二个脚本读取仓库已保存的 joint-results.json，固定第一轮的决策。输入生成见 [experiment.py](../tools/experiment.py)。四个合成负载使用种子 42、预算 64，各取前 14000 条训练、后 6000 条验证。Twitter 按对象编号模 4 模拟租户，忽略字节大小，预算 1024 块。切分时相同时间戳留在同一侧，训练 698731 条，验证 301269 条。验证从空缓存开始。
+第二个脚本读取仓库已保存的 reports/joint-results.json，固定第一轮的决策。输入生成见 [experiment.py](../tools/experiment.py)。四个合成负载使用种子 42、预算 64，各取前 14000 条训练、后 6000 条验证。Twitter 按对象编号模 4 模拟租户，忽略字节大小，预算 1024 块。切分时相同时间戳留在同一侧，训练 698731 条，验证 301269 条。验证从空缓存开始。
 
 ## 实验一　新对象需要比被淘汰对象更热门吗
 
@@ -48,6 +48,6 @@ python -B tools/policies.py _build/data/twitter.csv
 
 ## 结果核对与边界
 
-[原始 JSON](../policy-results.json) 中 admission 的 plain、tiny、ties 对应第一张表。rolling.windows 逐窗记录起止偏移、配额、缩容丢弃、命中和迁移。偏移从验证集零点开始，右端不包含。[Python 脚本](../tools/policies.py) 用 OrderedDict 和独立计数器实现核对两种频率策略，并按记录的配额独立回放每窗 LRU。固定基线与上轮结果核对。CI 运行合成样本，百万条轨迹在本地复现。
+[原始 JSON](../reports/policy-results.json) 中 admission 的 plain、tiny、ties 对应第一张表。rolling.windows 逐窗记录起止偏移、配额、缩容丢弃、命中和迁移。偏移从验证集零点开始，右端不包含。[Python 脚本](../tools/policies.py) 用 OrderedDict 和独立计数器实现核对两种频率策略，并按记录的配额独立回放每窗 LRU。固定基线与上轮结果核对。CI 运行合成样本，百万条轨迹在本地复现。
 
 本轮沿用此前分析过的验证集，平局规则也在看到严格版结果后追加。以上是探索性比较。尚未在独立新轨迹上验证，也没有测量线上延迟或实际迁移开销。
