@@ -1,11 +1,11 @@
 ///|
 /// Actual cache state between periods. Expansion must never resurrect a
 /// block evicted by an earlier shrink. Each policy owns a separate state.
-pub struct CacheFleet {
-  priv names : Array[String]
-  priv meters : Array[StackMeter]
-  priv mut quotas : Array[Int32]
-  priv mut last : Int64
+struct CacheFleet {
+  names : Array[String]
+  meters : Array[StackMeter]
+  mut quotas : Array[Int32]
+  mut last : Int64
 }
 
 ///|

@@ -108,9 +108,7 @@ pub struct BudgetPoint {
 }
 pub fn BudgetPoint::json(Self) -> @json.Json
 
-pub struct CacheFleet {
-  // private fields
-}
+type CacheFleet
 pub fn CacheFleet::advance(Self, Array[Limit], Array[Int32], Array[Request]) -> PeriodOutcome raise PlanError
 pub fn CacheFleet::new(Array[Limit], Int32, Array[Int32]) -> Self raise PlanError
 
