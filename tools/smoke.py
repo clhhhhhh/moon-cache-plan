@@ -35,4 +35,19 @@ with tempfile.TemporaryDirectory() as folder:
     bad = subprocess.run(["node", cli, "coverage", files["T"], files["T"], files["L"], "2"],
                          capture_output=True, cwd=folder)
     assert bad.returncode == 2 and b"holdout" in bad.stderr
+    # One tenant switches from a single hot key to a two-key cycle.
+    # Capacity one should lose every hit after the switch.
+    trace = Path(folder, "switch.csv")
+    for keys, expected in [(["x"] * 100, [0, 99, 99]),
+                           (["x"] * 100 + ["y", "z"] * 50, [0, 99, 197])]:
+        with trace.open("w", newline="", encoding="utf8") as stream:
+            writer = csv.writer(stream)
+            writer.writerow(["time", "tenant", "key"])
+            for t, key in enumerate(keys, 1):
+                writer.writerow([t, "A", key])
+                if t % 100 == 0:
+                    writer.writerow([t, "B", key])
+        output = subprocess.check_output(["node", cli, "curve", trace, "A", "2"], text=True)
+        rows = list(csv.reader(output.splitlines()))
+        assert [int(row[2]) for row in rows[1:]] == expected, rows
 print("23 CLI examples and overlapping holdout rejection passed")
