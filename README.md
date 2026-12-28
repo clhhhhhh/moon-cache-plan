@@ -2,6 +2,10 @@
 
 给多个独立的 LRU 缓存分配固定数量的块。输入按时间排列的读请求和每个租户的容量上下界，输出历史总命中数最大的整数配额，并在后续日志中与平分、贪心方案对照。算法库使用 MoonBit，Node.js 负责 CLI 文件读写。Python 只用于校验和实验。
 
+## 安装库
+
+在已有 MoonBit 项目中执行 `moon add clhhhhhh/moon-cache-plan@0.1.0`。以下仓库示例使用 moonc 1.0.0-rc3 和 Node.js，运行前可用 `moon version --all` 查看工具链。
+
 ## 在项目根目录运行
 
 安装 MoonBit 和 Node.js。下面的命令使用仓库中自带的小样例。
