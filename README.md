@@ -4,7 +4,7 @@
 
 ## 安装库
 
-在已有 MoonBit 项目中执行 `moon add clhhhhhh/moon-cache-plan@0.1.0`。以下仓库示例使用 moonc 1.0.0-rc3 和 Node.js，运行前可用 `moon version --all` 查看工具链。
+在已有 MoonBit 项目中执行 `moon add clhhhhhh/moon-cache-plan@0.1.0`。旧版 rc1 在 Windows 上编译独立消费项目时可能触发编译器断言。以下仓库示例使用 moonc 1.0.0-rc3 和 Node.js，运行前可用 `moon version --all` 查看工具链。
 
 ## 在项目根目录运行
 
@@ -64,7 +64,7 @@ compare 最后一个参数是输出文件路径，会覆盖同名文件。结果
 
 joint 在每个合法容量保留普通 LRU，并在步长的整数倍、容量边界、平分和原精确解对应的容量上尝试 25%、50%、75%、90% 保护区，块数向下取整。每个容量选训练命中最多的策略，并列时保留较小保护区。动态规划在这些候选中求最优。步长 1 覆盖所有整数容量。分段回放累计超过 2.5 亿次请求时会报错，可提高步长。验证期从空缓存开始，配额和保护区均冻结。
 
-执行 `moon build --target js` 后运行 `python -B tools/joint.py _build/data/twitter.csv`。省略路径可只跑四组合成数据。Python 使用独立的 OrderedDict 回放核对训练和验证命中数。[完整配额和实测结果](reports/joint-results.json)对应下表，各列为验证期命中次数。
+执行 `moon build --target js` 后运行 `python -B tools/joint.py _build/data/twitter.csv`。运行 `python -B tools/policies.py _build/data/twitter.csv` 可核对准入和滚动调额，输出与 `reports/policy-results.json` 对照。省略路径可只跑四组合成数据。Python 使用独立的 OrderedDict 回放核对训练和验证命中数。[完整配额和实测结果](reports/joint-results.json)对应下表，各列为验证期命中次数。
 
 | 负载 | 平分 LRU | 优化配额 LRU | 平分加分段选择 | 联合方案 |
 |---|---:|---:|---:|---:|

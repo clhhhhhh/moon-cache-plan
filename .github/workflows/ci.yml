@@ -11,8 +11,9 @@ jobs:
         with:
           node-version: '22'
       - run: |
-          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash -s -- '1.0.0-rc3+59b6157b9'
           echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
+      - run: moonc -v 2>&1 | grep -F '1.0.0-rc3+59b6157b9'
       - run: moon version --all
       - run: moon fmt --check
       - run: moon check --deny-warn
@@ -26,5 +27,23 @@ jobs:
       - run: python3 -B tools/smoke.py
       - run: python3 -B tools/joint.py
       - run: python3 -B tools/policies.py
+      - name: Test published quota in a standalone consumer
+        run: |
+          mkdir "$RUNNER_TEMP/cache-consumer"
+          cd "$RUNNER_TEMP/cache-consumer"
+          echo 'name = "review/consumer"' > moon.mod
+          echo 'import { "clhhhhhh/moon-cache-plan" @cache }' > moon.pkg
+          moon add clhhhhhh/moon-cache-plan@0.1.0
+          cat > consumer.mbt <<'END'
+          test "published quota" {
+            let p = @cache.prepare(
+              [["x","y","x","y","x","y"],["z","z","z"]],
+              [{tenant:"A",lower:0,upper:2},{tenant:"B",lower:0,upper:2}],2)
+            let plan = p.solve().plan(2)
+            assert_eq(plan.quotas,[2,0])
+            assert_eq(plan.hits,4L)
+          }
+          END
+          moon test --target js --deny-warn
       - run: moon info
       - run: git diff --stat -- '*.mbti'
